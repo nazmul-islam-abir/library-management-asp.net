@@ -1,0 +1,81 @@
+@model List<LibraryManagementSystem.Models.BookRequest>
+@{
+    ViewData["Title"] = "Book History";
+}
+
+<div class="container mt-4">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-header bg-white border-0 pt-4">
+            <h4 class="fw-bold mb-0">
+                <i class="fas fa-history me-2 text-info"></i>
+                My Book History
+            </h4>
+        </div>
+        <div class="card-body p-4">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-book fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No book history available.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Book Title</th>
+                                <th>Author</th>
+                                <th>Request Type</th>
+                                <th>Request Date</th>
+                                <th>Status</th>
+                                <th>Return Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var request in Model)
+                            {
+                                <tr>
+                                    <td>@request.Book?.Title</td>
+                                    <td>@request.Book?.Author</td>
+                                    <td>
+                                        @if (request.RequestType == "Issue")
+                                        {
+                                            <span class="badge bg-info">Issue</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Return</span>
+                                        }
+                                    </td>
+                                    <td>@request.RequestDate.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        @if (request.Status == "Returned")
+                                        {
+                                            <span class="badge bg-success">Returned</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Rejected</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (request.ReturnDate.HasValue)
+                                        {
+                                            @request.ReturnDate.Value.ToString("MMM dd, yyyy")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

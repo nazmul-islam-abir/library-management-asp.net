@@ -1,0 +1,52 @@
+@model List<LibraryManagementSystem.Models.BookRequest>
+@{
+    ViewData["Title"] = "Issued Books";
+}
+
+<div class="container-fluid px-4">
+    <h2 class="fw-bold mb-4">Currently Issued Books</h2>
+
+    <div class="card">
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center">No books currently issued.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Book</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var request in Model)
+                            {
+                                var isOverdue = request.DueDate < DateTime.Now;
+                                <tr>
+                                    <td>@request.User?.FullName</td>
+                                    <td>@request.Book?.Title</td>
+                                    <td>@request.IssueDate?.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        @request.DueDate?.ToString("MMM dd, yyyy")
+                                        @if (isOverdue) { <span class="badge bg-danger">Overdue</span> }
+                                    </td>
+                                    <td>
+                                        @if (isOverdue) { <span class="badge bg-danger">Late</span> }
+                                        else { <span class="badge bg-success">Active</span> }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

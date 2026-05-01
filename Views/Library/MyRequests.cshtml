@@ -1,0 +1,196 @@
+@model List<LibraryManagementSystem.Models.BookRequest>
+@{
+    ViewData["Title"] = "My Requests";
+}
+
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 rounded-4 overflow-hidden" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="card-body p-4 text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="fw-bold mb-2">
+                                <i class="fas fa-clipboard-list me-2"></i>
+                                My Requests
+                            </h2>
+                            <p class="mb-0 opacity-75">Track all your book requests and their status</p>
+                        </div>
+                        <a href="/Library/Books" class="btn btn-light rounded-3">
+                            <i class="fas fa-plus me-2"></i>New Request
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-triangle me-2"></i>@TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Requests Table -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted mb-0">No requests found.</p>
+                    <a href="/Library/Books" class="btn btn-primary mt-3 rounded-3">
+                        <i class="fas fa-search me-2"></i>Browse Books
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Book Details</th>
+                                <th>Request Type</th>
+                                <th>Request Date</th>
+                                <th>Status</th>
+                                <th>Due Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var request in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0">
+                                                <div class="bg-primary bg-opacity-10 rounded-3 p-2 text-center" style="width: 50px;">
+                                                    <i class="fas fa-book text-primary"></i>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow-1 ms-3">
+                                                <strong>@request.Book?.Title</strong>
+                                                <br>
+                                                <small class="text-muted">by @request.Book?.Author</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if (request.RequestType == "Issue")
+                                        {
+                                            <span class="badge bg-primary rounded-pill">
+                                                <i class="fas fa-download me-1"></i>Issue
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info rounded-pill">
+                                                <i class="fas fa-upload me-1"></i>Return
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @request.RequestDate.ToString("MMM dd, yyyy")
+                                        <br>
+                                        <small class="text-muted">@request.RequestDate.ToString("hh:mm tt")</small>
+                                    </td>
+                                    <td>
+                                        @if (request.Status == "Pending")
+                                        {
+                                            <span class="badge bg-warning text-dark rounded-pill">
+                                                <i class="fas fa-clock me-1"></i>Pending
+                                            </span>
+                                        }
+                                        else if (request.Status == "Approved")
+                                        {
+                                            <span class="badge bg-success rounded-pill">
+                                                <i class="fas fa-check-circle me-1"></i>Approved
+                                            </span>
+                                        }
+                                        else if (request.Status == "Rejected")
+                                        {
+                                            <span class="badge bg-danger rounded-pill">
+                                                <i class="fas fa-times-circle me-1"></i>Rejected
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary rounded-pill">
+                                                <i class="fas fa-undo me-1"></i>Returned
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (request.DueDate.HasValue)
+                                        {
+                                            <span>@request.DueDate.Value.ToString("MMM dd, yyyy")</span>
+                                            @if (request.DueDate < DateTime.Now && request.Status == "Approved")
+                                            {
+                                                <span class="badge bg-danger ms-1">Overdue</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (request.Status == "Pending" && request.RequestType == "Issue")
+                                        {
+                                            <form method="post" asp-action="CancelRequest" asp-route-requestId="@request.Id" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-danger rounded-3" onclick="return confirm('Are you sure you want to cancel this request?')">
+                                                    <i class="fas fa-times me-1"></i>Cancel
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (request.Status == "Approved" && request.RequestType == "Issue" && request.ReturnDate == null)
+                                        {
+                                            <form method="post" asp-action="ReturnBook" asp-route-requestId="@request.Id" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm btn-warning rounded-3" onclick="return confirm('Are you sure you want to return this book?')">
+                                                    <i class="fas fa-undo me-1"></i>Return
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (request.Status == "Rejected" && !string.IsNullOrEmpty(request.AdminRemarks))
+                                        {
+                                            <button type="button" class="btn btn-sm btn-info rounded-3" data-bs-toggle="tooltip" title="@request.AdminRemarks">
+                                                <i class="fas fa-info-circle me-1"></i>Reason
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+</script>

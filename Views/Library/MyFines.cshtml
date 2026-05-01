@@ -1,0 +1,114 @@
+@model List<LibraryManagementSystem.Models.Fine>
+@{
+    ViewData["Title"] = "My Fines";
+    var totalUnpaid = Model?.Where(f => f.Status == "Unpaid").Sum(f => f.Amount) ?? 0;
+}
+
+<div class="container-fluid px-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 rounded-4 overflow-hidden" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                <div class="card-body p-4 text-white">
+                    <h2 class="fw-bold mb-2">
+                        <i class="fas fa-dollar-sign me-2"></i>
+                        My Fines
+                    </h2>
+                    <p class="mb-0 opacity-75">Track and manage your library fines</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fine Rules Summary -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3">
+            <div class="row text-center">
+                <div class="col-md-4">
+                    <i class="fas fa-calendar-alt text-primary me-1"></i>
+                    <strong>Loan Period:</strong> 14 days
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-dollar-sign text-danger me-1"></i>
+                    <strong>Late Fine:</strong> $0.50/day
+                </div>
+                <div class="col-md-4">
+                    <i class="fas fa-book text-warning me-1"></i>
+                    <strong>Lost Book:</strong> 2x price
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <p class="text-muted mb-0">No fines! You're a responsible reader. 🎉</p>
+                </div>
+            }
+            else
+            {
+                @if (totalUnpaid > 0)
+                {
+                    <div class="alert alert-danger mb-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Total Unpaid Fines:</strong> $@totalUnpaid.ToString("0.00")
+                        <br><small>Please pay at the library counter to avoid additional charges.</small>
+                    </div>
+                }
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Book</th>
+                                <th>Fine Type</th>
+                                <th>Days Late</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var fine in Model.OrderByDescending(f => f.Status == "Unpaid"))
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@fine.BookRequest?.Book?.Title</strong>
+                                        <br>
+                                        <small class="text-muted">by @fine.BookRequest?.Book?.Author</small>
+                                    </td>
+                                    <td>
+                                        @if (fine.FineType == "Late")
+                                        {
+                                            <span class="badge bg-warning text-dark">Late Return</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Lost Book</span>
+                                        }
+                                    </td>
+                                    <td>@(fine.DaysLate?.ToString() ?? "-") days</td>
+                                    <td class="text-danger fw-bold">$@fine.Amount.ToString("0.00")</td>
+                                    <td>
+                                        @if (fine.Status == "Paid")
+                                        {
+                                            <span class="badge bg-success">Paid on @fine.PaidDate?.ToString("MMM dd, yyyy")</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Unpaid</span>
+                                        }
+                                    </td>
+                                    <td>@fine.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

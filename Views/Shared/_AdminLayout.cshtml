@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+        }
+
+        .admin-navbar {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 1rem 0;
+        }
+
+        .admin-navbar .navbar-brand {
+            color: white;
+            font-weight: 700;
+        }
+
+        .admin-navbar .nav-link {
+            color: rgba(255,255,255,0.8) !important;
+        }
+
+        .admin-navbar .nav-link:hover {
+            color: white !important;
+        }
+
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 70px);
+            border-radius: 0 20px 20px 0;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            padding: 20px;
+        }
+
+        .sidebar a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #475569;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .sidebar a i {
+            width: 24px;
+            margin-right: 12px;
+        }
+
+        .main-panel {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg admin-navbar">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/Admin/Dashboard">
+                <i class="fas fa-book-open me-2"></i>LibraryMS Admin
+            </a>
+            <div class="ms-auto">
+                <div class="dropdown">
+                    <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle me-1"></i>
+                        @Context.Session.GetString("UserName")
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/Account/Logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-2 p-0">
+                <div class="sidebar">
+                    <a href="/Admin/Dashboard">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="/Admin/ManageBooks">
+                        <i class="fas fa-book"></i> Manage Books
+                    </a>
+                    <a href="/Admin/ManageRequests">
+                        <i class="fas fa-clipboard-list"></i> Requests
+                    </a>
+                    <a href="/Admin/ManageUsers">
+                        <i class="fas fa-users"></i> Users
+                    </a>
+                    <a href="/Admin/IssuedBooks">
+                        <i class="fas fa-hand-holding-heart"></i> Issued Books
+                    </a>
+                    <a href="/Admin/OverdueBooks">
+                        <i class="fas fa-exclamation-triangle"></i> Overdue Books
+                    </a>
+                    <a href="/Admin/ManageFines">
+                        <i class="fas fa-dollar-sign"></i> Fines
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-10">
+                <div class="main-panel">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

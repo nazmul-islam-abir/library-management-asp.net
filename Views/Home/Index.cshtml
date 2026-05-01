@@ -1,0 +1,528 @@
+﻿@{
+    ViewData["Title"] = "LibraryMS - Smart Library Management System";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>LibraryMS - Intelligent Library Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+            overflow-x: hidden;
+            color: #1e293b;
+            padding-top: 72px; /* THIS FIXES THE NAVBAR OVERLAP ISSUE */
+        }
+
+        /* --- MODERN NAVBAR --- */
+        .navbar-modern {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.03);
+            padding: 0.85rem 0;
+            transition: all 0.3s ease;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+
+        .navbar-modern.scrolled {
+            background: white;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.08);
+            padding: 0.6rem 0;
+        }
+
+        .brand-logo {
+            font-size: 1.7rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo i {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 1.6rem;
+        }
+
+        .nav-links-custom .nav-item {
+            margin: 0 2px;
+        }
+
+        .nav-links-custom .nav-link {
+            font-weight: 500;
+            color: #334155 !important;
+            transition: all 0.2s ease;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 0.95rem;
+        }
+
+        .nav-links-custom .nav-link:hover {
+            background: #f1f5f9;
+            color: #4F46E5 !important;
+            transform: translateY(-1px);
+        }
+
+        .btn-login-nav {
+            background: transparent;
+            border: 1.5px solid #e2e8f0;
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #1e293b !important;
+            transition: all 0.2s;
+        }
+
+        .btn-login-nav:hover {
+            border-color: #4F46E5;
+            background: #f8fafc;
+            color: #4F46E5 !important;
+        }
+
+        .btn-register-nav {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            padding: 8px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white !important;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+        }
+
+        .btn-register-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.35);
+            background: linear-gradient(135deg, #4338ca, #6d28d9);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            min-height: calc(100vh - 72px);
+            background: linear-gradient(125deg, #F8FAFF 0%, #EEF2FF 100%);
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-badge {
+            background: rgba(79, 70, 229, 0.12);
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #4F46E5;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            background: linear-gradient(to right, #0F172A, #334155);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-desc {
+            font-size: 1.1rem;
+            color: #475569;
+            max-width: 500px;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .btn-primary-gradient {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            border: none;
+            padding: 12px 34px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary-gradient:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 22px rgba(79, 70, 229, 0.4);
+            background: linear-gradient(135deg, #4338ca, #6d28d9);
+            color: white;
+        }
+
+        .btn-outline-light-custom {
+            border: 2px solid #cbd5e1;
+            background: white;
+            padding: 12px 34px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #1e293b;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline-light-custom:hover {
+            border-color: #4F46E5;
+            background: #f8fafc;
+            color: #4F46E5;
+            transform: translateY(-2px);
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 2.5rem;
+            margin-top: 2.5rem;
+        }
+
+        .stat-item h3 {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #0F172A;
+            margin-bottom: 0;
+        }
+
+        .stat-item p {
+            color: #475569;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+        }
+
+        .section-title p {
+            color: #5b6e8c;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem 1.8rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+            border: 1px solid #edf2f7;
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 40px rgba(79, 70, 229, 0.12);
+            border-color: #e0e7ff;
+        }
+
+        .feature-icon {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(145deg, #EEF2FF, #E0E7FF);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-icon i {
+            font-size: 1.8rem;
+            color: #4F46E5;
+        }
+
+        .step-circle {
+            width: 58px;
+            height: 58px;
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: white;
+            margin: 0 auto 1.2rem;
+        }
+
+        .testimonial-card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 1.8rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f2f5;
+            transition: all 0.2s;
+        }
+
+        .cta-section {
+            background: linear-gradient(105deg, #1E1B4B 0%, #2E1065 100%);
+            border-radius: 48px;
+            padding: 3.5rem 2rem;
+        }
+
+        .footer-modern {
+            background: #0F172A;
+            color: #cbd5e1;
+            padding: 3rem 0 2rem;
+        }
+
+        @@media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            .hero-stats {
+                gap: 1.2rem;
+                flex-wrap: wrap;
+            }
+            body {
+                padding-top: 60px;
+            }
+        }
+
+        
+    </style>
+</head>
+<body>
+
+    <nav class="navbar-modern" id="mainNavbar">
+        <div class="container">
+            <a class="brand-logo" href="/">
+                <i class="fas fa-book-open"></i>
+                <span>LibraryMS</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navBarModern" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+</button>
+            <div class="collapse navbar-collapse" id="navBarModern">
+                <ul class="navbar-nav ms-auto align-items-center nav-links-custom">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/About">About</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Contact">Contact</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/Home/Privacy">Privacy</a></li>
+                    <li class="nav-item"><a class="nav-link btn-login-nav" href="/Account/Login"><i class="fas fa-sign-in-alt me-2"></i>Login</a></li>
+                    <li class="nav-item"><a class="nav-link btn-register-nav" href="/Account/Register"><i class="fas fa-user-plus me-2"></i>Register</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="hero-badge">
+                        <i class="fas fa-graduation-cap me-1"></i> Next-gen Library Experience
+                    </div>
+                    <h1 class="hero-title">Manage, Borrow & Discover<br>Books Seamlessly</h1>
+                    <p class="hero-desc">LibraryMS empowers students, readers, and librarians with a modern, intuitive platform. Browse thousands of books, request instantly, and track everything in one place.</p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="/Account/Register" class="btn-primary-gradient"><i class="fas fa-rocket me-2"></i>Get Started Free</a>
+                        <a href="/Home/About" class="btn-outline-light-custom"><i class="fas fa-play-circle me-2"></i>See how it works</a>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item"><h3>10k+</h3><p>Books available</p></div>
+                        <div class="stat-item"><h3>4.9⭐</h3><p>User rating</p></div>
+                        <div class="stat-item"><h3>24/7</h3><p>Online access</p></div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0 text-center">
+                    <img src="https://placehold.co/600x500/f4f6fa/4F46E5?text=📚+Library+Illustration" alt="Library illustration" class="img-fluid" style="max-width: 90%; border-radius: 32px;">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="py-5" style="background: #ffffff;">
+        <div class="container py-4">
+            <div class="section-title">
+                <h2>Powerful features for modern readers</h2>
+                <p>Everything you need to manage your library journey</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-search"></i></div>
+                        <h5 class="fw-bold">Smart Search</h5>
+                        <p class="text-secondary">Find books by title, author, genre or ISBN in milliseconds.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-hand-holding-heart"></i></div>
+                        <h5 class="fw-bold">Instant Request</h5>
+                        <p class="text-secondary">Request books online, get notified when approved, and manage due dates.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon"><i class="fas fa-bell"></i></div>
+                        <h5 class="fw-bold">Smart reminders</h5>
+                        <p class="text-secondary">Email notifications for due dates, fines, and book availability.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="py-5" style="background: #F9FAFE;">
+        <div class="container py-4">
+            <div class="section-title">
+                <h2>Start reading in 4 simple steps</h2>
+                <p>Join thousands of active readers</p>
+            </div>
+            <div class="row g-4 text-center">
+                <div class="col-md-3"><div class="step-circle">1</div><h5 class="fw-semibold">Create account</h5><p class="small text-secondary">Sign up in 30 seconds</p></div>
+                <div class="col-md-3"><div class="step-circle">2</div><h5 class="fw-semibold">Browse catalog</h5><p class="small text-secondary">Explore 10k+ books</p></div>
+                <div class="col-md-3"><div class="step-circle">3</div><h5 class="fw-semibold">Request book</h5><p class="small text-secondary">Submit request to librarian</p></div>
+                <div class="col-md-3"><div class="step-circle">4</div><h5 class="fw-semibold">Start reading</h5><p class="small text-secondary">Enjoy and return on time</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section class="py-5">
+        <div class="container py-3">
+            <div class="section-title">
+                <h2>Loved by readers & librarians</h2>
+                <p>Real experiences from our community</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <div class="d-flex gap-2 text-warning mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="fst-italic">“LibraryMS made borrowing books effortless. The interface is super clean and the request process is smooth.”</p>
+                        <div class="d-flex align-items-center mt-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 44px; height: 44px; background: #E0E7FF;"><i class="fas fa-user text-primary"></i></div>
+                            <div><strong>Emily Rodriguez</strong><br><small class="text-muted">University Student</small></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <div class="d-flex gap-2 text-warning mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="fst-italic">“As a librarian, managing requests and overdue books used to be messy. This system brought clarity and automation.”</p>
+                        <div class="d-flex align-items-center mt-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 44px; height: 44px; background: #E0E7FF;"><i class="fas fa-user-tie text-primary"></i></div>
+                            <div><strong>David Chen</strong><br><small class="text-muted">Head Librarian</small></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <div class="d-flex gap-2 text-warning mb-3"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <p class="fst-italic">“Due date reminders helped me never miss a return. The dashboard shows everything I need. Beautiful design!”</p>
+                        <div class="d-flex align-items-center mt-3">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 44px; height: 44px; background: #E0E7FF;"><i class="fas fa-user-astronaut text-primary"></i></div>
+                            <div><strong>Sophia Martinez</strong><br><small class="text-muted">Avid Reader</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="py-5">
+        <div class="container">
+            <div class="cta-section text-white text-center">
+                <h2 class="fw-bold">Ready to transform your reading journey?</h2>
+                <p class="opacity-75 mb-4">Join LibraryMS today – free and easy registration.</p>
+                <a href="/Account/Register" class="btn btn-light px-5 py-3 rounded-pill fw-semibold text-decoration-none" style="color:#2E1065;"><i class="fas fa-arrow-right me-2"></i>Create Free Account</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer-modern">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="fas fa-book-open fs-3 text-white"></i>
+                        <span class="fw-bold fs-4 text-white">LibraryMS</span>
+                    </div>
+                    <p class="small text-secondary">Modern library ecosystem for institutions and readers.</p>
+                </div>
+                <div class="col-md-2">
+                    <h6 class="fw-semibold text-white mb-3">Explore</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="/" class="text-decoration-none text-secondary small">Home</a></li>
+                        <li class="mb-2"><a href="/Home/About" class="text-decoration-none text-secondary small">About</a></li>
+                        <li class="mb-2"><a href="/Home/Contact" class="text-decoration-none text-secondary small">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="fw-semibold text-white mb-3">Legal</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="/Home/Privacy" class="text-decoration-none text-secondary small">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="fw-semibold text-white mb-3">Connect</h6>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-secondary"><i class="fab fa-twitter fa-lg"></i></a>
+                        <a href="#" class="text-secondary"><i class="fab fa-linkedin-in fa-lg"></i></a>
+                        <a href="#" class="text-secondary"><i class="fab fa-github fa-lg"></i></a>
+                    </div>
+                    <p class="mt-3 small text-secondary"><i class="fas fa-envelope me-1"></i> hello@libraryms.com</p>
+                </div>
+            </div>
+            <hr class="my-4 opacity-25">
+            <div class="text-center small text-secondary">
+                &copy; 2025 LibraryMS — Intelligent Library Management System. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.addEventListener('scroll', function () {
+            const navbar = document.getElementById('mainNavbar');
+            if (window.scrollY > 30) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+</body>
+</html>

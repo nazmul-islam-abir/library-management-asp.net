@@ -1,0 +1,253 @@
+@model List<LibraryManagementSystem.Models.Fine>
+@{
+    ViewData["Title"] = "Manage Fines";
+    var totalUnpaid = ViewBag.TotalUnpaid ?? 0;
+    var totalPaid = ViewBag.TotalPaid ?? 0;
+    var unpaidCount = ViewBag.UnpaidCount ?? 0;
+    var paidCount = ViewBag.PaidCount ?? 0;
+    var totalLateFines = ViewBag.TotalLateFines ?? 0;
+    var totalLostFines = ViewBag.TotalLostFines ?? 0;
+}
+
+<div class="container-fluid px-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 rounded-4 overflow-hidden" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+                <div class="card-body p-4 text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h2 class="fw-bold mb-2">
+                                <i class="fas fa-dollar-sign me-2"></i>
+                                Fine Management System
+                            </h2>
+                            <p class="mb-0 opacity-75">Track, manage, and collect fines from overdue and lost books</p>
+                        </div>
+                        <div>
+                            <a href="/Admin/ExportFinesReport" class="btn btn-light rounded-3">
+                                <i class="fas fa-download me-2"></i>Export Report
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fine Rules Card -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-gavel me-2 text-primary"></i>
+                        Library Fine Rules & Regulations
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <div class="border rounded-3 p-2 text-center">
+                                <i class="fas fa-calendar-alt text-danger me-1"></i>
+                                <strong>Loan Period:</strong> 14 days
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="border rounded-3 p-2 text-center">
+                                <i class="fas fa-dollar-sign text-danger me-1"></i>
+                                <strong>Late Fine:</strong> $0.50 per day
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="border rounded-3 p-2 text-center">
+                                <i class="fas fa-book text-danger me-1"></i>
+                                <strong>Lost Book Fine:</strong> 2x book price (min $20)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <span class="badge bg-primary p-2">Effective: @DateTime.Now.ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-3 text-center">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold mb-0 text-warning">@unpaidCount</h4>
+                    <p class="text-muted small mb-0">Unpaid Fines</p>
+                    <small class="text-danger">$@totalUnpaid.ToString("0.00")</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-3 text-center">
+                    <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                    <h4 class="fw-bold mb-0 text-success">@paidCount</h4>
+                    <p class="text-muted small mb-0">Paid Fines</p>
+                    <small class="text-success">$@totalPaid.ToString("0.00")</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-3 text-center">
+                    <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                    <h4 class="fw-bold mb-0 text-info">$@totalLateFines.ToString("0.00")</h4>
+                    <p class="text-muted small mb-0">Late Fines Collected</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-3 text-center">
+                    <i class="fas fa-book fa-2x text-danger mb-2"></i>
+                    <h4 class="fw-bold mb-0 text-danger">$@totalLostFines.ToString("0.00")</h4>
+                    <p class="text-muted small mb-0">Lost Book Fines</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fines Table -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <p class="text-muted mb-0">No fines found! All books returned on time. 🎉</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="finesTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th>User</th>
+                                <th>Book</th>
+                                <th>Fine Type</th>
+                                <th>Days Late</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var fine in Model.OrderByDescending(f => f.Status == "Unpaid"))
+                            {
+                                <tr class="@(fine.Status == "Unpaid" ? "table-danger" : fine.Status == "Waived" ? "table-warning" : "")">
+                                    <td>
+                                        <i class="fas fa-user-circle me-2 text-primary"></i>
+                                        <strong>@fine.User?.FullName</strong>
+                                        <br>
+                                        <small class="text-muted">@fine.User?.Email</small>
+                                    </td>
+                                    <td>
+                                        <strong>@fine.BookRequest?.Book?.Title</strong>
+                                        <br>
+                                        <small class="text-muted">by @fine.BookRequest?.Book?.Author</small>
+                                        @if (fine.BookRequest?.DueDate.HasValue == true)
+                                        {
+                                            <br>
+                                            <small class="text-muted">Due: @fine.BookRequest?.DueDate?.ToString("MMM dd, yyyy")</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (fine.FineType == "Late")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fas fa-clock me-1"></i>Late Return
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-book me-1"></i>Lost Book
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (fine.DaysLate.HasValue)
+                                        {
+                                            @($"{fine.DaysLate} days")
+                                            <br>
+                                            <small>@(fine.LateFeePerDay?.ToString("C"))/day</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td class="text-danger fw-bold">@fine.Amount.ToString("C")</td>
+                                    <td>
+                                        @if (fine.Status == "Paid")
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i>Paid
+                                            </span>
+                                            <br>
+                                            <small>@fine.PaidDate?.ToString("MMM dd, yyyy")</small>
+                                        }
+                                        else if (fine.Status == "Waived")
+                                        {
+                                            <span class="badge bg-info">
+                                                <i class="fas fa-hand-peace me-1"></i>Waived
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="fas fa-exclamation-circle me-1"></i>Unpaid
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (fine.Status == "Unpaid")
+                                        {
+                                            <div class="btn-group btn-group-sm">
+                                                <form method="post" asp-action="PayFine" asp-route-id="@fine.Id" class="d-inline">
+                                                    <button type="submit" class="btn btn-success rounded-3 me-1" onclick="return confirm('Mark this fine as paid?')">
+                                                        <i class="fas fa-check me-1"></i>Pay
+                                                    </button>
+                                                </form>
+                                                <form method="post" asp-action="SendFineNotification" asp-route-fineId="@fine.Id" class="d-inline">
+                                                    <button type="submit" class="btn btn-warning rounded-3 me-1">
+                                                        <i class="fas fa-bell me-1"></i>Remind
+                                                    </button>
+                                                </form>
+                                                <form method="post" asp-action="WaiveFine" asp-route-id="@fine.Id" class="d-inline">
+                                                    <button type="submit" class="btn btn-info rounded-3" onclick="return confirm('Waive this fine? Enter reason in prompt.')">
+                                                        <i class="fas fa-hand-peace me-1"></i>Waive
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                 </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    function waiveFine(fineId) {
+        let reason = prompt("Enter reason for waiving this fine:", "Good standing, first offense");
+        if (reason && reason.trim() !== "") {
+            window.location.href = `/Admin/WaiveFine?id=${fineId}&waiveReason=${encodeURIComponent(reason)}`;
+        }
+    }
+</script>
