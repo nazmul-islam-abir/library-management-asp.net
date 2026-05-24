@@ -82,6 +82,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9Qcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[/Users/mac/Documents/asp.net/LibraryManagementSystem/LibraryManagementSystem/Views/Library/BookDetails.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTGlicmFyeS9Cb29rRGV0YWlscy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [/Users/mac/Documents/asp.net/LibraryManagementSystem/LibraryManagementSystem/Views/Library/BookHistory.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvTGlicmFyeS9Cb29rSGlzdG9yeS5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 

@@ -1,0 +1,218 @@
+@model LibraryManagementSystem.Models.Book
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container py-4">
+    <!-- Back Button -->
+    <div class="mb-4">
+        <a href="/Library/Books" class="btn btn-outline-secondary rounded-3">
+            <i class="fas fa-arrow-left me-2"></i>Back to Books
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Book Cover -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden sticky-top" style="top: 90px;">
+                <div class="book-cover-large text-center p-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                    {
+                        <img src="@Model.CoverImageUrl" alt="@Model.Title" class="img-fluid rounded-3" style="max-height: 400px; width: auto; object-fit: contain;">
+                    }
+                    else
+                    {
+                        <div class="py-5">
+                            <i class="fas fa-book-open fa-6x text-white opacity-50"></i>
+                            <p class="text-white mt-3">No Cover Image Available</p>
+                        </div>
+                    }
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-grid gap-2">
+                        <form method="post" asp-action="RequestBook" asp-route-bookId="@Model.Id">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-primary w-100 py-3 rounded-3 fw-bold @(Model.AvailableCopies <= 0 ? "disabled" : "")"
+                                    @(Model.AvailableCopies <= 0 ? "disabled" : "")>
+                                <i class="fas fa-hand-holding-heart me-2"></i>Request This Book
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Details -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        @if (!string.IsNullOrEmpty(Model.Category))
+                        {
+                            <span class="badge bg-primary rounded-pill px-3 py-2 mb-2">
+                                <i class="fas fa-tag me-1"></i>@Model.Category
+                            </span>
+                        }
+                        @if (Model.AvailableCopies > 0)
+                        {
+                            <span class="badge bg-success rounded-pill px-3 py-2 mb-2 ms-2">
+                                <i class="fas fa-check-circle me-1"></i>Available
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger rounded-pill px-3 py-2 mb-2 ms-2">
+                                <i class="fas fa-times-circle me-1"></i>Currently Borrowed
+                            </span>
+                        }
+                    </div>
+
+                    <h1 class="fw-bold mb-2">@Model.Title</h1>
+                    <h5 class="text-muted mb-4">
+                        <i class="fas fa-user me-2 text-primary"></i>by @Model.Author
+                    </h5>
+
+                    <!-- Book Info Grid -->
+                    <div class="row g-3 mb-4">
+                        @if (!string.IsNullOrEmpty(Model.ISBN))
+                        {
+                            <div class="col-sm-4">
+                                <div class="info-card p-3 bg-light rounded-3">
+                                    <i class="fas fa-barcode text-primary mb-2"></i>
+                                    <p class="mb-0 small text-muted">ISBN</p>
+                                    <strong>@Model.ISBN</strong>
+                                </div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Publisher))
+                        {
+                            <div class="col-sm-4">
+                                <div class="info-card p-3 bg-light rounded-3">
+                                    <i class="fas fa-building text-primary mb-2"></i>
+                                    <p class="mb-0 small text-muted">Publisher</p>
+                                    <strong>@Model.Publisher</strong>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.Year.HasValue)
+                        {
+                            <div class="col-sm-4">
+                                <div class="info-card p-3 bg-light rounded-3">
+                                    <i class="fas fa-calendar-alt text-primary mb-2"></i>
+                                    <p class="mb-0 small text-muted">Year</p>
+                                    <strong>@Model.Year</strong>
+                                </div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.Edition))
+                        {
+                            <div class="col-sm-4">
+                                <div class="info-card p-3 bg-light rounded-3">
+                                    <i class="fas fa-edit text-primary mb-2"></i>
+                                    <p class="mb-0 small text-muted">Edition</p>
+                                    <strong>@Model.Edition</strong>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.Price.HasValue)
+                        {
+                            <div class="col-sm-4">
+                                <div class="info-card p-3 bg-light rounded-3">
+                                    <i class="fas fa-dollar-sign text-primary mb-2"></i>
+                                    <p class="mb-0 small text-muted">Book Price</p>
+                                    <strong>$@Model.Price.Value.ToString("0.00")</strong>
+                                </div>
+                            </div>
+                        }
+                        @if (Model.LostBookFine.HasValue)
+                        {
+                            <div class="col-sm-4">
+                                <div class="info-card p-3 bg-light rounded-3">
+                                    <i class="fas fa-exclamation-triangle text-primary mb-2"></i>
+                                    <p class="mb-0 small text-muted">Lost Book Fine</p>
+                                    <strong>$@Model.LostBookFine.Value.ToString("0.00")</strong>
+                                </div>
+                            </div>
+                        }
+                        <div class="col-sm-4">
+                            <div class="info-card p-3 bg-light rounded-3">
+                                <i class="fas fa-copy text-primary mb-2"></i>
+                                <p class="mb-0 small text-muted">Copies Available</p>
+                                <strong>@Model.AvailableCopies / @Model.TotalCopies</strong>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrEmpty(Model.Location))
+                        {
+                            <div class="col-sm-4">
+                                <div class="info-card p-3 bg-light rounded-3">
+                                    <i class="fas fa-map-marker-alt text-primary mb-2"></i>
+                                    <p class="mb-0 small text-muted">Location</p>
+                                    <strong>@Model.Location</strong>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <h4 class="fw-bold mb-3">
+                            <i class="fas fa-align-left text-primary me-2"></i>Description
+                        </h4>
+                        <div class="description-content p-4 bg-light rounded-3">
+                            @if (!string.IsNullOrEmpty(Model.Description))
+                            {
+                                <p class="mb-0 lh-lg">@Model.Description</p>
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-0">No description available for this book.</p>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Library Rules -->
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Library Information:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Loan period: <strong>14 days</strong></li>
+                            <li>Late fine: <strong>$0.50 per day</strong></li>
+                            <li>Maximum renewals: <strong>2 times</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .info-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        background: linear-gradient(135deg, #667eea10, #764ba210) !important;
+    }
+    
+    .description-content {
+        line-height: 1.8;
+        font-size: 1rem;
+        border-left: 4px solid #667eea;
+    }
+    
+    .sticky-top {
+        position: sticky;
+        top: 90px;
+    }
+    
+    @@media (max-width: 768px) {
+        .sticky-top {
+            position: relative;
+            top: 0;
+        }
+    }
+</style>

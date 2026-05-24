@@ -70,38 +70,126 @@ namespace LibraryManagementSystem.Controllers
             return View(recentBooks);
         }
         
-        // GET: Library/Books
-        public async Task<IActionResult> Books(string search, string category)
+        // GET: Library/Books - Enhanced with advanced filters
+        public async Task<IActionResult> Books(string search, string category, string availability, 
+                                                string sortBy, decimal? minPrice, decimal? maxPrice)
         {
             if (!IsLoggedIn() || !IsUser())
                 return RedirectToAction("Login", "Account");
             
             var query = _context.Books.AsQueryable();
             
+            // Search filter
             if (!string.IsNullOrEmpty(search))
             {
                 query = query.Where(b => b.Title.Contains(search) || 
                                          b.Author.Contains(search) ||
-                                         (b.ISBN != null && b.ISBN.Contains(search)));
+                                         (b.ISBN != null && b.ISBN.Contains(search)) ||
+                                         (b.Description != null && b.Description.Contains(search)));
             }
             
+            // Category filter
             if (!string.IsNullOrEmpty(category) && category != "All")
             {
                 query = query.Where(b => b.Category == category);
             }
             
-            var books = await query.OrderBy(b => b.Title).ToListAsync();
-            var categories = await _context.Books
+            // Price range filter
+            if (minPrice.HasValue && minPrice.Value > 0)
+            {
+                query = query.Where(b => b.Price.HasValue && b.Price.Value >= minPrice.Value);
+            }
+            
+            if (maxPrice.HasValue && maxPrice.Value > 0)
+            {
+                query = query.Where(b => b.Price.HasValue && b.Price.Value <= maxPrice.Value);
+            }
+            
+            // Availability filter
+            if (availability == "available")
+            {
+                query = query.Where(b => b.AvailableCopies > 0);
+            }
+            else if (availability == "unavailable")
+            {
+                query = query.Where(b => b.AvailableCopies <= 0);
+            }
+            
+            // Sorting
+            switch (sortBy)
+            {
+                case "oldest":
+                    query = query.OrderBy(b => b.CreatedAt);
+                    break;
+                case "title_asc":
+                    query = query.OrderBy(b => b.Title);
+                    break;
+                case "title_desc":
+                    query = query.OrderByDescending(b => b.Title);
+                    break;
+                case "price_asc":
+                    query = query.OrderBy(b => b.Price ?? 0);
+                    break;
+                case "price_desc":
+                    query = query.OrderByDescending(b => b.Price ?? 0);
+                    break;
+                case "author_asc":
+                    query = query.OrderBy(b => b.Author);
+                    break;
+                default: // newest
+                    query = query.OrderByDescending(b => b.CreatedAt);
+                    break;
+            }
+            
+            var books = await query.ToListAsync();
+            
+            // Get categories with counts for sidebar
+            var categoriesWithCount = await _context.Books
                 .Where(b => b.Category != null)
-                .Select(b => b.Category)
-                .Distinct()
+                .GroupBy(b => b.Category)
+                .Select(g => new { Name = g.Key, Count = g.Count() })
+                .OrderBy(g => g.Name)
                 .ToListAsync();
             
-            ViewBag.Categories = categories;
+            // Get total books count for "All Categories"
+            var totalBooksCount = await _context.Books.CountAsync();
+            
+            ViewBag.CategoriesWithCount = categoriesWithCount;
+            ViewBag.TotalBooksCount = totalBooksCount;
             ViewBag.CurrentSearch = search;
             ViewBag.CurrentCategory = category;
+            ViewBag.Availability = availability;
+            ViewBag.SortBy = sortBy ?? "newest";
+            ViewBag.MinPrice = minPrice;
+            ViewBag.MaxPrice = maxPrice;
             
             return View(books);
+        }
+        
+        // GET: Library/BookDetails/{id} - For detailed book view
+        public async Task<IActionResult> BookDetails(int id)
+        {
+            if (!IsLoggedIn() || !IsUser())
+                return RedirectToAction("Login", "Account");
+            
+            var book = await _context.Books
+                .FirstOrDefaultAsync(b => b.Id == id);
+            
+            if (book == null)
+            {
+                TempData["Error"] = "Book not found";
+                return RedirectToAction("Books");
+            }
+            
+            // Get similar books (same category)
+            var similarBooks = await _context.Books
+                .Where(b => b.Category == book.Category && b.Id != id)
+                .Take(4)
+                .ToListAsync();
+            
+            ViewBag.SimilarBooks = similarBooks;
+            
+            return View(book);
         }
         
         // POST: Library/RequestBook

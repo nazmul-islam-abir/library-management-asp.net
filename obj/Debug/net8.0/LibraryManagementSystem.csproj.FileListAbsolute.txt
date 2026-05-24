@@ -105,3 +105,4 @@
 /Users/mac/Documents/asp.net/LibraryManagementSystem/LibraryManagementSystem/obj/Debug/net8.0/LibraryManagementSystem.pdb
 /Users/mac/Documents/asp.net/LibraryManagementSystem/LibraryManagementSystem/obj/Debug/net8.0/LibraryManagementSystem.genruntimeconfig.cache
 /Users/mac/Documents/asp.net/LibraryManagementSystem/LibraryManagementSystem/obj/Debug/net8.0/ref/LibraryManagementSystem.dll
+/Users/mac/Documents/asp.net/LibraryManagementSystem/LibraryManagementSystem/obj/Debug/net8.0/LibraryManagementSystem.sourcelink.json
